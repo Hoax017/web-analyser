@@ -16,17 +16,24 @@ export interface DerivedGraph {
  * Identical requests (same method + host + path) share a single node, and the
  * links between two nodes are merged into one edge. A node is displayed when
  * one of its occurrences is linked or pinned; the user node appears only when
- * at least one link originates from user input.
+ * at least one link originates from user input. Hidden nodes, and the links
+ * touching them, are left out.
  */
 export function deriveGraph(
   requests: ReadonlyMap<RequestId, RequestSummary>,
   links: ReadonlyMap<LinkId, Link>,
   positions: ReadonlyMap<string, XY | null>,
+  hidden: ReadonlyMap<string, unknown> = new Map(),
 ): DerivedGraph {
   // Group occurrences; the representative is the pinned one, else the oldest.
   const groups = new Map<string, RequestSummary[]>();
+  const hiddenIds = new Set<RequestId>();
   for (const request of requests.values()) {
     const key = requestGroupKey(request);
+    if (hidden.has(key)) {
+      hiddenIds.add(request.id);
+      continue;
+    }
     const members = groups.get(key);
     if (members) members.push(request);
     else groups.set(key, [request]);
@@ -47,6 +54,8 @@ export function deriveGraph(
   const visible = new Set<string>();
   const merged = new Map<string, { source: string; target: string; links: Link[] }>();
   for (const link of links.values()) {
+    if (hiddenIds.has(link.targetRequestId)) continue;
+    if (link.sourceRequestId !== null && hiddenIds.has(link.sourceRequestId)) continue;
     const source = link.sourceRequestId === null ? USER_NODE_ID : resolve(link.sourceRequestId);
     const target = resolve(link.targetRequestId);
     if (source === target) continue;
@@ -56,7 +65,11 @@ export function deriveGraph(
     if (entry) entry.links.push(link);
     else merged.set(key, { source, target, links: [link] });
   }
-  for (const key of positions.keys()) visible.add(nodeOf.get(parseRequestKey(key) ?? -1) ?? key);
+  for (const key of positions.keys()) {
+    const id = parseRequestKey(key);
+    if (id !== null && hiddenIds.has(id)) continue;
+    visible.add(nodeOf.get(id ?? -1) ?? key);
+  }
 
   const edges: DataFlowEdgeType[] = [];
   for (const { source, target, links: group } of merged.values()) {
@@ -90,7 +103,6 @@ export function deriveGraph(
       type: "request",
       position: { x: 0, y: 0 },
       data: { request, memberIds },
-      deletable: false,
     });
   }
   return { nodes, edges };

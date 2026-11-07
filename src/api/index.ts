@@ -5,6 +5,7 @@ import type {
   LinkVariable,
   NewLink,
   NewProject,
+  NodeGroup,
   ProjectId,
   RequestId,
   LinkId,
@@ -44,6 +45,10 @@ export const graphApi = {
   pin: (projectId: ProjectId, requestId: RequestId) => command("pin_request", { projectId, requestId }),
   unpin: (projectId: ProjectId, requestId: RequestId) =>
     command("unpin_request", { projectId, requestId }),
+  hideNode: (projectId: ProjectId, node: NodeGroup) => command("hide_node", { projectId, node }),
+  unhideNode: (projectId: ProjectId, node: NodeGroup) => command("unhide_node", { projectId, node }),
+  /** Deletes the node's links and unpins it; returns the number of deleted links. */
+  deleteNode: (projectId: ProjectId, node: NodeGroup) => command("delete_node", { projectId, node }),
 };
 
 export const captureApi = {

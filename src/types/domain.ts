@@ -130,6 +130,15 @@ export interface GraphData {
   requests: RequestSummary[];
   links: Link[];
   positions: GraphNodePosition[];
+  /** Nodes hidden by the user. */
+  hidden: NodeGroup[];
+}
+
+/** A graph node: every request sharing this method, host and path. */
+export interface NodeGroup {
+  method: string;
+  host: string;
+  path: string;
 }
 
 // --- Capture -----------------------------------------------------------------

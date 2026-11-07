@@ -1,14 +1,16 @@
 import { create } from "zustand";
 
 import { graphApi } from "@/api";
-import type {
-  ExchangeEvent,
-  GraphData,
-  Link,
-  LinkId,
-  ProjectId,
-  RequestId,
-  RequestSummary,
+import {
+  requestGroupKey,
+  type ExchangeEvent,
+  type GraphData,
+  type Link,
+  type LinkId,
+  type NodeGroup,
+  type ProjectId,
+  type RequestId,
+  type RequestSummary,
 } from "@/types/domain";
 
 export interface XY {
@@ -26,6 +28,10 @@ interface GraphStore {
   links: ReadonlyMap<LinkId, Link>;
   /** Pinned / manually placed nodes. `null` = pinned without fixed position. */
   positions: ReadonlyMap<string, XY | null>;
+  /** Nodes hidden by the user, by group key (`requestGroupKey`). */
+  hidden: ReadonlyMap<string, NodeGroup>;
+  /** Group key of the node highlighted from the request list ("View"). */
+  highlighted: string | null;
   loading: boolean;
   editor: LinkEditorState | null;
 
@@ -36,6 +42,11 @@ interface GraphStore {
   removeLink: (linkId: LinkId) => void;
   pin: (request: RequestSummary) => void;
   unpin: (requestId: RequestId) => void;
+  hide: (node: NodeGroup) => void;
+  unhide: (node: NodeGroup) => void;
+  /** Drops the links and pins of every occurrence of `node` (after `deleteNode`). */
+  removeNode: (node: NodeGroup) => void;
+  highlight: (groupKey: string | null) => void;
   setPosition: (nodeKey: string, position: XY) => void;
   setPositions: (entries: Iterable<[string, XY]>) => void;
   openEditor: (state: LinkEditorState) => void;
@@ -65,11 +76,22 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
   requests: new Map(),
   links: new Map(),
   positions: new Map(),
+  hidden: new Map(),
+  highlighted: null,
   loading: false,
   editor: null,
 
   load: async (projectId) => {
-    set({ projectId, loading: true, requests: new Map(), links: new Map(), positions: new Map(), editor: null });
+    set({
+      projectId,
+      loading: true,
+      requests: new Map(),
+      links: new Map(),
+      positions: new Map(),
+      hidden: new Map(),
+      highlighted: null,
+      editor: null,
+    });
     try {
       const data = await graphApi.get(projectId);
       if (get().projectId === projectId) get().applyGraph(data);
@@ -85,6 +107,7 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
       positions: new Map(
         data.positions.map((p) => [p.nodeKey, p.x !== null && p.y !== null ? { x: p.x, y: p.y } : null]),
       ),
+      hidden: new Map(data.hidden.map((node) => [requestGroupKey(node), node])),
     }),
 
   applyExchanges: (events) => {
@@ -128,6 +151,31 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
       positions.delete(requestNodeId(requestId));
       return { positions };
     }),
+
+  hide: (node) => set((s) => ({ hidden: new Map(s.hidden).set(requestGroupKey(node), node) })),
+
+  unhide: (node) =>
+    set((s) => {
+      const hidden = new Map(s.hidden);
+      hidden.delete(requestGroupKey(node));
+      return { hidden };
+    }),
+
+  removeNode: (node) =>
+    set((s) => {
+      const key = requestGroupKey(node);
+      const members = new Set([...s.requests.values()].filter((r) => requestGroupKey(r) === key).map((r) => r.id));
+      const links = new Map(
+        [...s.links].filter(
+          ([, l]) => !members.has(l.targetRequestId) && (l.sourceRequestId === null || !members.has(l.sourceRequestId)),
+        ),
+      );
+      const positions = new Map(s.positions);
+      for (const id of members) positions.delete(requestNodeId(id));
+      return { links, positions };
+    }),
+
+  highlight: (highlighted) => set({ highlighted }),
 
   setPosition: (nodeKey, position) =>
     set((s) => ({ positions: new Map(s.positions).set(nodeKey, position) })),

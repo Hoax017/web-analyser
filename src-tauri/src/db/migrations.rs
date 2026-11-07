@@ -76,6 +76,16 @@ CREATE TABLE settings (
     key    TEXT PRIMARY KEY,
     value  TEXT NOT NULL
 );
+"#, r#"
+-- Graph nodes hidden by the user. A node is a group of identical requests
+-- (method + host + path); hiding is display-only and reversible.
+CREATE TABLE hidden_nodes (
+    project_id  INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    method      TEXT    NOT NULL,
+    host        TEXT    NOT NULL,
+    path        TEXT    NOT NULL,
+    PRIMARY KEY (project_id, method, host, path)
+);
 "#];
 
 pub fn run(conn: &mut Connection) -> AppResult<()> {

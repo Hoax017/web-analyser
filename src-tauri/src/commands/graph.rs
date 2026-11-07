@@ -3,7 +3,7 @@ use tauri::State;
 use crate::correlation::CorrelationEngine;
 use crate::db::{self, run_blocking};
 use crate::error::{AppError, AppResult, Msg};
-use crate::models::{GraphData, Link, LinkVariable, NewLink, NodePlacement};
+use crate::models::{GraphData, Link, LinkVariable, NewLink, NodeGroup, NodePlacement};
 use crate::state::AppState;
 
 #[tauri::command]
@@ -88,6 +88,23 @@ pub async fn pin_request(state: State<'_, AppState>, project_id: i64, request_id
         db::graph::pin(c, project_id, &db::graph::request_node_key(request_id))
     })
     .await
+}
+
+/// Hides a node from the graph (reversible, nothing is deleted).
+#[tauri::command]
+pub async fn hide_node(state: State<'_, AppState>, project_id: i64, node: NodeGroup) -> AppResult<()> {
+    run_blocking(&state.db, move |c| db::graph::hide(c, project_id, &node)).await
+}
+
+#[tauri::command]
+pub async fn unhide_node(state: State<'_, AppState>, project_id: i64, node: NodeGroup) -> AppResult<()> {
+    run_blocking(&state.db, move |c| db::graph::unhide(c, project_id, &node)).await
+}
+
+/// Deletes the links of a node and unpins it. Returns the number of deleted links.
+#[tauri::command]
+pub async fn delete_node(state: State<'_, AppState>, project_id: i64, node: NodeGroup) -> AppResult<usize> {
+    run_blocking(&state.db, move |c| db::graph::delete_node(c, project_id, &node)).await
 }
 
 #[tauri::command]

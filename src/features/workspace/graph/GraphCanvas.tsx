@@ -14,9 +14,10 @@ import {
   type EdgeTypes,
   type IsValidConnection,
   type NodeTypes,
+  type OnBeforeDelete,
   type OnNodeDrag,
 } from "@xyflow/react";
-import { Crosshair, Eye, GitFork, LayoutGrid, Network, Search, X } from "lucide-react";
+import { Crosshair, Eye, EyeOff, GitFork, LayoutGrid, Network, Search, Trash2, X } from "lucide-react";
 
 import { graphApi, requestsApi } from "@/api";
 import { toast } from "@/components/ui/toast";
@@ -25,6 +26,7 @@ import { errorMessage } from "@/lib/tauri";
 import { parseNodeId, requestNodeId, useGraphStore } from "@/stores/graphStore";
 import { useRequestListStore } from "@/stores/requestListStore";
 import { useWorkspaceStore } from "@/stores/workspaceStore";
+import { requestGroupKey, type NodeGroup } from "@/types/domain";
 
 import { Button } from "@/components/ui/button";
 
@@ -32,6 +34,7 @@ import { deriveGraph, mergeNode, placeNodes } from "./buildGraph";
 import { DataFlowEdge } from "./DataFlowEdge";
 import { descendantsOf, radialLayout } from "./layout";
 import { LinkEditorDialog } from "./LinkEditorDialog";
+import { NodeRemovalDialog } from "./NodeRemovalDialog";
 import { RequestNode, UserNode } from "./nodes";
 import type { AppNode, DataFlowEdgeType } from "./types";
 
@@ -54,6 +57,12 @@ interface ContextMenuState {
   y: number;
 }
 
+function nodeGroup(node: AppNode | undefined): NodeGroup | null {
+  if (node?.type !== "request") return null;
+  const { method, host, path } = node.data.request;
+  return { method, host, path };
+}
+
 function nodeLabel(node: AppNode | undefined, t: Messages): string {
   if (!node) return "";
   if (node.type === "user") return t.graph.user;
@@ -72,9 +81,15 @@ function GraphCanvasInner() {
   const setPosition = useGraphStore((s) => s.setPosition);
   const setPositions = useGraphStore((s) => s.setPositions);
   const removeLink = useGraphStore((s) => s.removeLink);
+  const hidden = useGraphStore((s) => s.hidden);
+  const highlighted = useGraphStore((s) => s.highlighted);
+  const highlight = useGraphStore((s) => s.highlight);
   const { fitView } = useReactFlow<AppNode, DataFlowEdgeType>();
 
-  const derived = useMemo(() => deriveGraph(requests, links, positions), [requests, links, positions]);
+  const derived = useMemo(
+    () => deriveGraph(requests, links, positions, hidden),
+    [requests, links, positions, hidden],
+  );
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<DataFlowEdgeType>([]);
 
@@ -176,12 +191,40 @@ function GraphCanvasInner() {
   }, [hideNonMatches, matchIds, focusIds, derived.edges]);
 
   const baseNodes = activeFocus === null ? nodes : focusNodes;
+  // Node of the request shown with "View" from the request list.
+  const highlightedId = useMemo(() => {
+    if (highlighted === null) return null;
+    return derived.nodes.find((n) => n.type === "request" && requestGroupKey(n.data.request) === highlighted)?.id ?? null;
+  }, [highlighted, derived.nodes]);
   const shownNodes = useMemo(() => {
-    if (matchIds === null) return baseNodes;
+    if (matchIds === null) {
+      if (highlightedId === null) return baseNodes;
+      return baseNodes.map((n) => (n.id === highlightedId ? { ...n, className: "search-match" } : n));
+    }
     const kept = filtering && visibleIds !== null ? baseNodes.filter((n) => visibleIds.has(n.id)) : baseNodes;
     // Matching blocks glow; others are dimmed (only while a search is active).
-    return kept.map((n) => ({ ...n, className: matchIds.has(n.id) ? "search-match" : "search-dim" }));
-  }, [baseNodes, matchIds, filtering, visibleIds]);
+    return kept.map((n) => ({
+      ...n,
+      className: matchIds.has(n.id) || n.id === highlightedId ? "search-match" : "search-dim",
+    }));
+  }, [baseNodes, matchIds, filtering, visibleIds, highlightedId]);
+
+  // Bring the highlighted node into view once it is laid out.
+  const centeredOn = useRef<string | null>(null);
+  const highlightedPlaced = highlightedId !== null && baseNodes.some((n) => n.id === highlightedId);
+  useEffect(() => {
+    if (highlightedId === null) {
+      centeredOn.current = null;
+      return;
+    }
+    if (!highlightedPlaced || centeredOn.current === highlightedId) return;
+    centeredOn.current = highlightedId;
+    const timer = window.setTimeout(
+      () => void fitView({ nodes: [{ id: highlightedId }], padding: 0.6, maxZoom: 1.2, duration: 300 }),
+      60,
+    );
+    return () => window.clearTimeout(timer);
+  }, [highlightedId, highlightedPlaced, fitView]);
   const shownEdges = useMemo(
     () => (visibleIds === null ? edges : edges.filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))),
     [edges, visibleIds],
@@ -206,6 +249,32 @@ function GraphCanvasInner() {
     setMenu({ nodeId: node.id, x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) });
   }, []);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const onPaneClick = useCallback(() => {
+    setMenu(null);
+    highlight(null);
+  }, [highlight]);
+
+  // --- Node removal (hide / delete) and hidden nodes ----------------------
+  const [removing, setRemoving] = useState<NodeGroup[]>([]);
+  const [hiddenOpen, setHiddenOpen] = useState(false);
+  const onBeforeDelete: OnBeforeDelete<AppNode, DataFlowEdgeType> = useCallback(async ({ nodes: deleted }) => {
+    const groups = deleted.map(nodeGroup).filter((g) => g !== null);
+    if (groups.length === 0) return true;
+    // Nodes are never deleted directly: the user chooses between hiding and deleting.
+    setRemoving(groups);
+    return false;
+  }, []);
+  const unhide = useCallback(
+    (node: NodeGroup) => {
+      if (projectId === null) return;
+      graphApi
+        .unhideNode(projectId, node)
+        .then(() => useGraphStore.getState().unhide(node))
+        .catch((error: unknown) => toast.error(errorMessage(error)));
+    },
+    [projectId],
+  );
+  const hiddenNodes = useMemo(() => [...hidden.values()], [hidden]);
   useEffect(() => {
     if (menu === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -301,9 +370,10 @@ function GraphCanvasInner() {
         isValidConnection={isValidConnection}
         onNodeDragStop={onNodeDragStop}
         onEdgesDelete={onEdgesDelete}
+        onBeforeDelete={onBeforeDelete}
         onNodeDoubleClick={onNodeDoubleClick}
         onNodeContextMenu={onNodeContextMenu}
-        onPaneClick={closeMenu}
+        onPaneClick={onPaneClick}
         onPaneContextMenu={closeMenu}
         onMoveStart={closeMenu}
         onInit={(instance) => applyRingWidth(containerRef.current, instance.getZoom())}
@@ -326,7 +396,53 @@ function GraphCanvasInner() {
           {t.graph.stats({ blocks: plural(t.graph.blocks, shownNodes.length), links: plural(t.graph.links, shownEdges.length) })} ·{" "}
           {t.graph.help}
         </Panel>
-        <Panel position="top-right" className="flex gap-1.5">
+        <Panel position="top-right" className="flex items-start gap-1.5">
+          {hiddenNodes.length > 0 && (
+            <div className="relative">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setHiddenOpen((open) => !open)}
+                title={t.graph.hiddenTitle}
+              >
+                <EyeOff /> {t.graph.hiddenCount({ count: hiddenNodes.length })}
+              </Button>
+              {hiddenOpen && (
+                <div className="absolute end-0 top-9 z-50 flex max-h-80 w-80 flex-col rounded-md border border-border bg-popover p-1 text-sm shadow-lg">
+                  <div className="flex items-center justify-between px-2 py-1 text-xs text-muted-foreground">
+                    <span>{t.graph.hiddenTitle}</span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 px-2"
+                      onClick={() => {
+                        for (const node of hiddenNodes) unhide(node);
+                        setHiddenOpen(false);
+                      }}
+                    >
+                      <Eye /> {t.graph.unhideAll}
+                    </Button>
+                  </div>
+                  <div className="min-h-0 overflow-y-auto">
+                    {hiddenNodes.map((node) => (
+                      <div
+                        key={requestGroupKey(node)}
+                        className="flex items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent"
+                      >
+                        <span dir="ltr" className="min-w-0 flex-1 truncate text-start font-mono text-xs" title={`${node.method} ${node.host}${node.path}`}>
+                          {node.method} {node.path}
+                          <span className="block truncate text-[10px] text-muted-foreground">{node.host}</span>
+                        </span>
+                        <Button size="iconSm" variant="ghost" title={t.graph.unhide} onClick={() => unhide(node)}>
+                          <Eye />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <Button size="sm" variant="secondary" onClick={recenter} title={t.graph.recenterTitle}>
             <Crosshair /> {t.graph.recenter}
           </Button>
@@ -413,10 +529,24 @@ function GraphCanvasInner() {
                 <Network className="size-4" /> {t.graph.showAll}
               </MenuItem>
             )}
+            {parseNodeId(menu.nodeId)?.kind === "request" && (
+              <MenuItem
+                onClick={() => {
+                  const group = nodeGroup(nodes.find((n) => n.id === menu.nodeId));
+                  if (group) setRemoving([group]);
+                  closeMenu();
+                }}
+              >
+                <Trash2 className="size-4" /> {t.graph.removeNode}
+              </MenuItem>
+            )}
           </div>
         </>
       )}
       <LinkEditorDialog />
+      {projectId !== null && (
+        <NodeRemovalDialog projectId={projectId} nodes={removing} onClose={() => setRemoving([])} />
+      )}
     </div>
   );
 }

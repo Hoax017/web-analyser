@@ -15,6 +15,7 @@ import type {
   LinkVariable,
   NewLink,
   NewProject,
+  NodeGroup,
   Project,
   ProjectId,
   RequestDetail,
@@ -59,6 +60,9 @@ export type CommandMap = {
   };
   pin_request: { args: { projectId: ProjectId; requestId: RequestId }; result: null };
   unpin_request: { args: { projectId: ProjectId; requestId: RequestId }; result: null };
+  hide_node: { args: { projectId: ProjectId; node: NodeGroup }; result: null };
+  unhide_node: { args: { projectId: ProjectId; node: NodeGroup }; result: null };
+  delete_node: { args: { projectId: ProjectId; node: NodeGroup }; result: number };
 
   start_capture: { args: { projectId: ProjectId }; result: CaptureStatus };
   pause_capture: { args: NoArgs; result: CaptureStatus };

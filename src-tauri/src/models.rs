@@ -225,6 +225,17 @@ pub struct GraphData {
     pub requests: Vec<RequestSummary>,
     pub links: Vec<Link>,
     pub positions: Vec<GraphNodePosition>,
+    /// Nodes hidden by the user.
+    pub hidden: Vec<NodeGroup>,
+}
+
+/// A graph node: every request sharing this method, host and path.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeGroup {
+    pub method: String,
+    pub host: String,
+    pub path: String,
 }
 
 pub fn now_ms() -> i64 {
