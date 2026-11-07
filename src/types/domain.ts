@@ -134,21 +134,32 @@ export interface GraphData {
 
 // --- Capture -----------------------------------------------------------------
 
-/** `managed` = Chrome started by Playwright, `attach` = the user's Chrome via CDP. */
-export type BrowserMode = "managed" | "attach";
+/** Browser started by Playwright, or a user's Chrome/Firefox session. */
+export type BrowserMode = "managed" | "attach" | "attachFirefox" | "firefoxBidi";
 
 export interface BrowserSettings {
   mode: BrowserMode;
   cdpEndpoint: string;
+  firefoxEndpoint: string;
+  /** WebDriver BiDi endpoint of the user's Firefox. */
+  firefoxBidiEndpoint: string;
   autoLaunch: boolean;
   chromePath: string | null;
+  /** `null` = first detected installation. */
+  firefoxPath: string | null;
   profileDir: string | null;
+}
+
+export interface FirefoxInstall {
+  path: string;
+  label: string;
 }
 
 /** Values applied when optional settings are empty. */
 export interface BrowserDefaults {
   chromePath: string | null;
   profileDir: string;
+  firefoxInstalls: FirefoxInstall[];
 }
 
 export type CaptureState = "idle" | "starting" | "running" | "paused";

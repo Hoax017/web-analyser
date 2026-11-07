@@ -55,6 +55,7 @@ pub fn run() {
             commands::settings::set_browser_settings,
             commands::settings::get_browser_defaults,
             commands::settings::test_browser_connection,
+            commands::settings::test_firefox_connection,
             commands::settings::open_debug_browser,
         ])
         .build(tauri::generate_context!())

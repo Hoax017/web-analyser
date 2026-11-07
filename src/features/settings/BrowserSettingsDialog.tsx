@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input, Label } from "@/components/ui/input";
+import { Input, Label, Select } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { messages, useT, type Messages } from "@/i18n";
 import { errorMessage } from "@/lib/tauri";
@@ -22,7 +22,15 @@ import type { BrowserDefaults, BrowserMode, BrowserSettings } from "@/types/doma
 const MODES: readonly { mode: BrowserMode; title: (t: Messages) => string; description: (t: Messages) => string }[] = [
   { mode: "managed", title: (t) => t.browser.managedTitle, description: (t) => t.browser.managedDescription },
   { mode: "attach", title: (t) => t.browser.attachTitle, description: (t) => t.browser.attachDescription },
+  {
+    mode: "attachFirefox",
+    title: (t) => t.browser.playwrightFirefoxTitle,
+    description: (t) => t.browser.playwrightFirefoxDescription,
+  },
+  { mode: "firefoxBidi", title: (t) => t.browser.firefoxTitle, description: (t) => t.browser.firefoxDescription },
 ];
+
+const CUSTOM_FIREFOX = "__custom__";
 
 type Probe =
   | { state: "idle" }
@@ -30,19 +38,28 @@ type Probe =
   | { state: "ok"; version: string }
   | { state: "error"; message: string };
 
-function debugPort(endpoint: string): string {
+function debugPort(endpoint: string, fallback = "9222"): string {
   try {
-    return new URL(endpoint).port || "9222";
+    return new URL(endpoint).port || fallback;
   } catch {
-    return "9222";
+    return fallback;
   }
 }
 
 export function browserModeLabel(settings: BrowserSettings, t: Messages): string {
-  return settings.mode === "managed" ? t.browser.managedLabel : t.browser.attachLabel({ endpoint: settings.cdpEndpoint });
+  switch (settings.mode) {
+    case "managed":
+      return t.browser.managedLabel;
+    case "attach":
+      return t.browser.attachLabel({ endpoint: settings.cdpEndpoint });
+    case "attachFirefox":
+      return t.browser.playwrightFirefoxLabel({ endpoint: settings.firefoxEndpoint });
+    case "firefoxBidi":
+      return t.browser.firefoxLabel({ endpoint: settings.firefoxBidiEndpoint });
+  }
 }
 
-/** Global browser configuration: managed Chrome vs. the user's own Chrome over CDP. */
+/** Global browser configuration: managed Chrome, the user's own Chrome (CDP) or Firefox (Playwright / BiDi). */
 export function BrowserSettingsDialog({
   trigger,
   onSaved,
@@ -56,6 +73,7 @@ export function BrowserSettingsDialog({
   const [defaults, setDefaults] = useState<BrowserDefaults | null>(null);
   const [probe, setProbe] = useState<Probe>({ state: "idle" });
   const [saving, setSaving] = useState(false);
+  const [customFirefox, setCustomFirefox] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -63,6 +81,9 @@ export function BrowserSettingsDialog({
       .then(([settings, defs]) => {
         setDraft(settings);
         setDefaults(defs);
+        setCustomFirefox(
+          settings.firefoxPath !== null && !defs.firefoxInstalls.some((i) => i.path === settings.firefoxPath),
+        );
         setProbe({ state: "idle" });
       })
       .catch((error: unknown) => toast.error(errorMessage(error)));
@@ -103,11 +124,14 @@ export function BrowserSettingsDialog({
   const chrome = draft?.chromePath ?? defaults?.chromePath ?? "chrome.exe";
   const profile = draft?.profileDir ?? defaults?.profileDir ?? "";
   const manualCommand = `"${chrome}" --remote-debugging-port=${debugPort(draft?.cdpEndpoint ?? "")} --user-data-dir="${profile}"`;
+  const firefoxInstalls = defaults?.firefoxInstalls ?? [];
+  const firefox = draft?.firefoxPath ?? firefoxInstalls[0]?.path ?? "firefox.exe";
+  const firefoxCommand = `"${firefox}" --remote-debugging-port ${debugPort(draft?.firefoxBidiEndpoint ?? "", "9223")}`;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto">
         <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle>{t.browser.title}</DialogTitle>
@@ -118,14 +142,14 @@ export function BrowserSettingsDialog({
             <Loader2 className="mx-auto size-5 animate-spin text-muted-foreground" />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 {MODES.map((m) => (
                   <button
                     key={m.mode}
                     type="button"
                     onClick={() => update({ mode: m.mode })}
                     className={cn(
-                      "rounded-md border p-3 text-start text-sm transition-colors",
+                      "min-w-0 rounded-md border p-3 text-start text-sm break-words transition-colors",
                       draft.mode === m.mode ? "border-primary bg-accent" : "border-border hover:bg-accent/50",
                     )}
                   >
@@ -184,28 +208,7 @@ export function BrowserSettingsDialog({
                     <p className="text-xs text-muted-foreground">{t.browser.profileHint}</p>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <Label>{t.browser.manualLaunch}</Label>
-                    <div className="flex items-center gap-1 rounded-md border border-border bg-muted/40 p-2">
-                      <code dir="ltr" className="min-w-0 flex-1 break-all font-mono text-[11px] text-muted-foreground">
-                        {manualCommand}
-                      </code>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="iconSm"
-                        title={t.common.copy}
-                        onClick={() =>
-                          void navigator.clipboard
-                            .writeText(manualCommand)
-                            .then(() => toast.info(messages().browser.commandCopied))
-                            .catch((error: unknown) => toast.error(errorMessage(error)))
-                        }
-                      >
-                        <Copy />
-                      </Button>
-                    </div>
-                  </div>
+                  <ManualCommand command={manualCommand} />
 
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
@@ -231,6 +234,111 @@ export function BrowserSettingsDialog({
                   </div>
                 </div>
               )}
+              {draft.mode === "firefoxBidi" && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="firefox-install">{t.browser.firefoxInstall}</Label>
+                    <Select
+                      id="firefox-install"
+                      dir="ltr"
+                      className="w-full min-w-0"
+                      value={
+                        customFirefox ? CUSTOM_FIREFOX : (draft.firefoxPath ?? firefoxInstalls[0]?.path ?? CUSTOM_FIREFOX)
+                      }
+                      onChange={(e) => {
+                        const custom = e.target.value === CUSTOM_FIREFOX;
+                        setCustomFirefox(custom);
+                        update({ firefoxPath: custom ? (draft.firefoxPath ?? "") : e.target.value });
+                      }}
+                    >
+                      {firefoxInstalls.map((install) => (
+                        <option key={install.path} value={install.path}>
+                          {install.label} — {install.path}
+                        </option>
+                      ))}
+                      <option value={CUSTOM_FIREFOX}>{t.browser.firefoxCustomPath}</option>
+                    </Select>
+                    {(customFirefox || firefoxInstalls.length === 0) && (
+                      <Input
+                        dir="ltr"
+                        aria-label={t.browser.firefoxInstall}
+                        value={draft.firefoxPath ?? ""}
+                        onChange={(e) => update({ firefoxPath: e.target.value })}
+                        placeholder={t.browser.firefoxPathPlaceholder}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor="firefox-bidi-endpoint">{t.browser.firefoxEndpoint}</Label>
+                    <Input
+                      id="firefox-bidi-endpoint"
+                      dir="ltr"
+                      value={draft.firefoxBidiEndpoint}
+                      onChange={(e) => update({ firefoxBidiEndpoint: e.target.value })}
+                      placeholder="ws://127.0.0.1:9223"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 accent-primary"
+                      checked={draft.autoLaunch}
+                      onChange={(e) => update({ autoLaunch: e.target.checked })}
+                    />
+                    <span>
+                      {t.browser.firefoxAutoLaunch}
+                      <span className="block text-xs text-muted-foreground">{t.browser.firefoxAutoLaunchHint}</span>
+                    </span>
+                  </label>
+
+                  <p className="text-xs text-muted-foreground">{t.browser.firefoxProfileHint}</p>
+
+                  <ManualCommand command={firefoxCommand} />
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={probe.state === "busy"}
+                      onClick={() => void runProbe(() => settingsApi.testFirefoxConnection(draft.firefoxBidiEndpoint))}
+                    >
+                      <PlugZap /> {t.browser.testConnection}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={probe.state === "busy"}
+                      title={t.browser.openNowTitle}
+                      onClick={() => void runProbe(() => settingsApi.openDebugBrowser(draft))}
+                    >
+                      <Rocket /> {t.browser.firefoxOpenNow}
+                    </Button>
+                    <ProbeResult probe={probe} />
+                  </div>
+                </div>
+              )}
+              {draft.mode === "attachFirefox" && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="firefox-endpoint">{t.browser.playwrightFirefoxEndpoint}</Label>
+                  <Input
+                    id="firefox-endpoint"
+                    dir="ltr"
+                    value={draft.firefoxEndpoint}
+                    onChange={(e) => update({ firefoxEndpoint: e.target.value })}
+                    placeholder="ws://127.0.0.1:9333/"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t.browser.playwrightFirefoxHint({
+                      install: "npm run firefox:install",
+                      server: "npm run firefox:server",
+                    })}
+                  </p>
+                </div>
+              )}
             </>
           )}
 
@@ -242,6 +350,34 @@ export function BrowserSettingsDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function ManualCommand({ command }: { command: string }) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label>{t.browser.manualLaunch}</Label>
+      <div className="flex items-center gap-1 rounded-md border border-border bg-muted/40 p-2">
+        <code dir="ltr" className="min-w-0 flex-1 break-all font-mono text-[11px] text-muted-foreground">
+          {command}
+        </code>
+        <Button
+          type="button"
+          variant="ghost"
+          size="iconSm"
+          title={t.common.copy}
+          onClick={() =>
+            void navigator.clipboard
+              .writeText(command)
+              .then(() => toast.info(messages().browser.commandCopied))
+              .catch((error: unknown) => toast.error(errorMessage(error)))
+          }
+        >
+          <Copy />
+        </Button>
+      </div>
+    </div>
   );
 }
 

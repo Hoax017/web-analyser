@@ -41,7 +41,8 @@ L'interface est disponible dans les 10 langues les plus parlées (English, 中�
   ![Détail d'une requête](docs/screenshots/request-detail.png)
   ![Flux de données](docs/screenshots/request-flow.png)
 
-- **Navigateur au choix** : Chrome piloté par Playwright ou votre vrai Chrome via CDP (voir ci-dessous).
+- **Navigateur au choix** : Chrome piloté par Playwright, votre vrai Chrome via CDP, un Firefox Playwright ou
+  votre vrai Firefox via WebDriver BiDi (voir ci-dessous).
 
   ![Réglages du navigateur](docs/screenshots/browser-settings.png)
 
@@ -72,6 +73,8 @@ crée un brouillon de release GitHub avec ces fichiers.
 npm run tauri dev      # compile l'agent de capture, lance Vite et l'app Tauri
 npm run app:build      # compile et crée les installateurs dans src-tauri/target/release/bundle
 npm run app:update     # rebuild puis remplace la version installée (installation silencieuse, Windows)
+npm run firefox:install # installe le Firefox compatible Playwright (une seule fois)
+npm run firefox:server  # lance Firefox et son serveur WebSocket pour les captures
 npm run typecheck      # TypeScript strict (front + agent)
 npm run lint           # ESLint : `any` et `@ts-ignore` interdits
 cd src-tauri && cargo test

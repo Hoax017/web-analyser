@@ -44,6 +44,10 @@ pub enum CaptureTarget {
     Launch { start_url: Option<String> },
     /// Attach to an already running Chrome (`--remote-debugging-port`).
     Cdp { endpoint: String, start_url: Option<String> },
+    /// Attach to a Firefox exposed by Playwright over WebSocket.
+    Firefox { endpoint: String, start_url: Option<String> },
+    /// Attach to the user's Firefox through WebDriver BiDi.
+    FirefoxBidi { endpoint: String, start_url: Option<String> },
 }
 
 #[derive(Debug, Serialize)]

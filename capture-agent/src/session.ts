@@ -1,64 +1,35 @@
 import {
   chromium,
+  firefox,
   type BrowserContext,
   type Request,
   type Response,
 } from "playwright-core";
 
-import { emit, type AgentConfig, type BodyEncoding, type CapturedExchange } from "./protocol.js";
-
-/** Resource types ignored unless `captureStaticAssets` is enabled. */
-const STATIC_RESOURCE_TYPES: ReadonlySet<string> = new Set([
-  "image",
-  "media",
-  "font",
-  "stylesheet",
-  "texttrack",
-  "manifest",
-]);
-
-const IGNORED_SCHEMES = ["data:", "blob:", "chrome-extension:", "chrome:", "devtools:"];
-
-const TEXTUAL_MIME = /^(text\/|application\/(json|.*\+json|xml|.*\+xml|javascript|x-www-form-urlencoded|graphql))/i;
+import { BidiCapture } from "./bidi.js";
+import { encodeBody, errorMessage, isIgnoredUrl, NO_BODY, STATIC_RESOURCE_TYPES, type EncodedBody } from "./filters.js";
+import { emit, type AgentConfig, type CapturedExchange } from "./protocol.js";
 
 /** Delay after which a response whose body is never read by the page is recorded anyway. */
 const UNFINISHED_FALLBACK_MS = 3_000;
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-interface EncodedBody {
-  body: string | null;
-  encoding: BodyEncoding;
-  size: number | null;
-}
 
 async function readResponseBody(
   response: Response,
   mimeType: string | null,
   maxBytes: number,
 ): Promise<EncodedBody> {
-  let buffer: Buffer;
   try {
-    buffer = await response.body();
+    return encodeBody(await response.body(), mimeType, maxBytes);
   } catch {
     // Redirects, evicted resources, etc. have no retrievable body.
-    return { body: null, encoding: "none", size: null };
+    return NO_BODY;
   }
-  const size = buffer.length;
-  if (mimeType !== null && TEXTUAL_MIME.test(mimeType)) {
-    return { body: buffer.subarray(0, maxBytes).toString("utf8"), encoding: "utf8", size };
-  }
-  if (size > maxBytes) {
-    return { body: null, encoding: "none", size };
-  }
-  return { body: buffer.toString("base64"), encoding: "base64", size };
 }
 
 export class CaptureSession {
   private paused = false;
   private context: BrowserContext | null = null;
+  private bidi: BidiCapture | null = null;
   private readonly attached = new WeakSet<BrowserContext>();
   private readonly recorded = new WeakSet<Request>();
   private readonly pending = new Map<Request, NodeJS.Timeout>();
@@ -89,6 +60,25 @@ export class CaptureSession {
 
       emit({ type: "ready", browserVersion: context.browser()?.version() ?? "Google Chrome" });
       await this.openStartUrl(context, target.startUrl, false);
+      return;
+    }
+
+    if (target.kind === "firefoxBidi") {
+      this.bidi = new BidiCapture(this.config, () => this.paused, () => void this.shutdown());
+      await this.bidi.start(target.endpoint, target.startUrl);
+      return;
+    }
+
+    if (target.kind === "firefox") {
+      const browser = await firefox.connect(target.endpoint);
+      let context = browser.contexts()[0] ?? null;
+      if (context === null) {
+        context = await browser.newContext({ viewport: null });
+      }
+      this.attach(context);
+      browser.on("disconnected", () => void this.shutdown());
+      emit({ type: "ready", browserVersion: `Firefox ${browser.version()}` });
+      await this.openStartUrl(context, target.startUrl, true);
       return;
     }
 
@@ -149,7 +139,7 @@ export class CaptureSession {
   private shouldCapture(request: Request): boolean {
     if (this.paused) return false;
     const url = request.url();
-    if (IGNORED_SCHEMES.some((scheme) => url.startsWith(scheme))) return false;
+    if (isIgnoredUrl(url)) return false;
     return this.config.captureStaticAssets || !STATIC_RESOURCE_TYPES.has(request.resourceType());
   }
 
@@ -166,7 +156,7 @@ export class CaptureSession {
       const body =
         response && readBody
           ? await readResponseBody(response, mimeType, this.config.maxBodyBytes)
-          : { body: null, encoding: "none" as const, size: null };
+          : NO_BODY;
 
       const exchange: CapturedExchange = {
         method: request.method(),
@@ -197,6 +187,7 @@ export class CaptureSession {
     try {
       // Only close what we launched; a CDP-attached browser belongs to the user.
       if (this.context && this.config.target.kind === "launch") await this.context.close();
+      await this.bidi?.close();
     } catch {
       // Already closed by the user.
     }

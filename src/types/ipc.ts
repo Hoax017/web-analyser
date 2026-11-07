@@ -70,6 +70,7 @@ export type CommandMap = {
   set_browser_settings: { args: { settings: BrowserSettings }; result: BrowserSettings };
   get_browser_defaults: { args: NoArgs; result: BrowserDefaults };
   test_browser_connection: { args: { endpoint: string }; result: string };
+  test_firefox_connection: { args: { endpoint: string }; result: string };
   open_debug_browser: { args: { settings: BrowserSettings }; result: string };
 };
 

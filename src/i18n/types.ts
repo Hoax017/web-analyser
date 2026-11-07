@@ -36,6 +36,15 @@ export const ERROR_CODES = [
   "invalidPosition",
   "tooManyPatterns",
   "patternTooLong",
+  "invalidFirefoxEndpoint",
+  "firefoxNotDebugging",
+  "notFirefoxEndpoint",
+  "firefoxUnreachableRemote",
+  "firefoxNotFound",
+  "firefoxExecutableNotFound",
+  "firefoxLaunchFailed",
+  "firefoxAlreadyRunning",
+  "firefoxPortClosed",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

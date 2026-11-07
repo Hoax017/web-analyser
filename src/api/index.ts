@@ -60,5 +60,6 @@ export const settingsApi = {
   saveBrowser: (settings: BrowserSettings) => command("set_browser_settings", { settings }),
   browserDefaults: () => command("get_browser_defaults", {}),
   testConnection: (endpoint: string) => command("test_browser_connection", { endpoint }),
+  testFirefoxConnection: (endpoint: string) => command("test_firefox_connection", { endpoint }),
   openDebugBrowser: (settings: BrowserSettings) => command("open_debug_browser", { settings }),
 };

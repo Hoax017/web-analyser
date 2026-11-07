@@ -6,6 +6,8 @@
     "build": "tsc --noEmit && vite build",
     "app:build": "tauri build",
     "app:update": "node scripts/update-app.mjs",
+    "firefox:install": "playwright-core install firefox",
+    "firefox:server": "node scripts/firefox-server.mjs",
     "dev": "vite",
     "build:agent": "tsc -p capture-agent/tsconfig.json",
     "typecheck": "tsc --noEmit && tsc -p capture-agent/tsconfig.json --noEmit",

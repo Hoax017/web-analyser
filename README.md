@@ -42,7 +42,8 @@ React Flow, and a Playwright agent driving Chrome. All data stays local.
   ![Request detail](docs/screenshots/request-detail.png)
   ![Data flows](docs/screenshots/request-flow.png)
 
-- **Choice of browser**: Chrome driven by Playwright, or your own Chrome via CDP (see below).
+- **Choice of browser**: Chrome driven by Playwright, your own Chrome via CDP, a Playwright Firefox, or your own
+  Firefox via WebDriver BiDi (see below).
 
   ![Browser settings](docs/screenshots/browser-settings.png)
 
@@ -72,6 +73,8 @@ creates a draft GitHub release with these files.
 npm run tauri dev      # builds the capture agent, starts Vite and the Tauri app
 npm run app:build      # builds the installers into src-tauri/target/release/bundle
 npm run app:update     # rebuilds, then silently replaces the installed version (Windows)
+npm run firefox:install # installs the Playwright-compatible Firefox (once)
+npm run firefox:server  # starts Firefox and its WebSocket server for captures
 npm run typecheck      # strict TypeScript (front end + agent)
 npm run lint           # ESLint: `any` and `@ts-ignore` are forbidden
 cd src-tauri && cargo test

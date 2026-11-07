@@ -31,7 +31,9 @@ export interface CapturedExchange {
 
 export type CaptureTarget =
   | { kind: "launch"; startUrl: string | null }
-  | { kind: "cdp"; endpoint: string; startUrl: string | null };
+  | { kind: "cdp"; endpoint: string; startUrl: string | null }
+  | { kind: "firefox"; endpoint: string; startUrl: string | null }
+  | { kind: "firefoxBidi"; endpoint: string; startUrl: string | null };
 
 export interface AgentConfig {
   target: CaptureTarget;
@@ -69,7 +71,7 @@ function isCaptureTarget(value: unknown): value is CaptureTarget {
   }
   const startUrl = value["startUrl"];
   return (
-    value["kind"] === "cdp" &&
+    (value["kind"] === "cdp" || value["kind"] === "firefox" || value["kind"] === "firefoxBidi") &&
     typeof value["endpoint"] === "string" &&
     (startUrl === null || startUrl === undefined || typeof startUrl === "string")
   );
