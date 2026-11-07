@@ -70,7 +70,8 @@ crée un brouillon de release GitHub avec ces fichiers.
 
 ```bash
 npm run tauri dev      # compile l'agent de capture, lance Vite et l'app Tauri
-npm run build:agent && npm run tauri build -- --no-bundle   # exe release dans src-tauri/target/release
+npm run app:build      # compile et crée les installateurs dans src-tauri/target/release/bundle
+npm run app:update     # rebuild puis remplace la version installée (installation silencieuse, Windows)
 npm run typecheck      # TypeScript strict (front + agent)
 npm run lint           # ESLint : `any` et `@ts-ignore` interdits
 cd src-tauri && cargo test

@@ -4,6 +4,8 @@
   "description": "Visual and smart network analyser",
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "app:build": "tauri build",
+    "app:update": "node scripts/update-app.mjs",
     "dev": "vite",
     "build:agent": "tsc -p capture-agent/tsconfig.json",
     "typecheck": "tsc --noEmit && tsc -p capture-agent/tsconfig.json --noEmit",

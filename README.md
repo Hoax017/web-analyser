@@ -70,7 +70,8 @@ creates a draft GitHub release with these files.
 
 ```bash
 npm run tauri dev      # builds the capture agent, starts Vite and the Tauri app
-npm run build:agent && npm run tauri build -- --no-bundle   # release exe in src-tauri/target/release
+npm run app:build      # builds the installers into src-tauri/target/release/bundle
+npm run app:update     # rebuilds, then silently replaces the installed version (Windows)
 npm run typecheck      # strict TypeScript (front end + agent)
 npm run lint           # ESLint: `any` and `@ts-ignore` are forbidden
 cd src-tauri && cargo test
