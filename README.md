@@ -1,18 +1,42 @@
-# Web Analyser
+<p align="center">
+  <a href="https://hoax017.github.io/web-analyser/"><img src="docs/logo.svg" alt="Web Analyser logo" width="110" height="110" /></a>
+</p>
 
-**English** | [Français](README.fr.md)
+<h1 align="center">Web Analyser: visual network analyser and HTTP request flow graph</h1>
 
-A visual, smart desktop network analyser: it captures the traffic of a real Chrome, stores it in SQLite and
-rebuilds the graph of data flows between requests (e.g. the `token` returned by `/login` and reused by `/me`).
+<p align="center">
+  <strong>Capture a real Chrome or Firefox, store every HTTP request locally and see how tokens and IDs flow between API calls.</strong><br />
+  Free desktop app for Windows, macOS and Linux. Built with Tauri, Rust, SQLite and React Flow.
+</p>
 
-Stack: Tauri v2 (Rust + SQLite), React + strict TypeScript (no `any`, no `@ts-ignore`), Tailwind / shadcn/ui,
-React Flow, and a Playwright agent driving Chrome. All data stays local.
+<p align="center">
+  <a href="https://github.com/Hoax017/web-analyser/releases/latest"><img src="https://img.shields.io/github/v/release/Hoax017/web-analyser?label=release&color=3b82f6" alt="Latest release" /></a>
+  <a href="https://github.com/Hoax017/web-analyser/releases"><img src="https://img.shields.io/github/downloads/Hoax017/web-analyser/total?color=34d399" alt="Downloads" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0b1220" alt="Platforms: Windows, macOS, Linux" />
+  <a href="https://github.com/Hoax017/web-analyser/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Hoax017/web-analyser/build.yml?branch=main&label=build" alt="Build status" /></a>
+  <a href="https://hoax017.github.io/web-analyser/"><img src="https://img.shields.io/badge/website-hoax017.github.io-60a5fa" alt="Website" /></a>
+  <a href="https://github.com/Hoax017/web-analyser/stargazers"><img src="https://img.shields.io/github/stars/Hoax017/web-analyser?style=flat&color=f472b6" alt="GitHub stars" /></a>
+</p>
 
-> The interface is available in the 10 most spoken languages (English, 中文, हिन्दी, Español, العربية, Français,
-> বাংলা, Português, Русский, اردو), selectable from the home page; Arabic and Urdu use a right-to-left layout.
-> Screenshots show the French UI.
+<p align="center">
+  <a href="https://hoax017.github.io/web-analyser/"><strong>Website</strong></a> ·
+  <a href="https://github.com/Hoax017/web-analyser/releases/latest"><strong>Download</strong></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="README.fr.md">Français</a>
+</p>
 
-![Workspace](docs/screenshots/workspace.png)
+![Web Analyser workspace: request list and graph of data flows between API requests](docs/screenshots/workspace.png)
+
+Web Analyser is a **desktop network analyser** for developers, QA engineers and security testers. Instead of a flat
+list of requests like Chrome DevTools, it keeps every request in a local SQLite database and **rebuilds the graph of
+data flows** between them: the `token` returned by `/login` and reused by `/me`, the cart ID sent to `/checkout`, and
+so on. Useful for API reverse engineering, debugging authentication flows and writing integration tests.
+
+- No proxy and no certificate to install: the app drives the browser directly (Playwright, CDP or WebDriver BiDi).
+- All data stays on your machine. No account, no server, no telemetry.
+- The interface is available in 10 languages (English, 中文, हिन्दी, Español, العربية, Français, বাংলা, Português,
+  Русский, اردو), with a right-to-left layout for Arabic and Urdu. Screenshots show the French UI.
 
 ## Features
 
@@ -21,53 +45,124 @@ React Flow, and a Playwright agent driving Chrome. All data stays local.
   ![Home](docs/screenshots/home.png)
 
 - **Interactive graph**: infinite canvas (zoom, pan), layered or circular layout, re-centering, and "View from this
-  node" (right click) to isolate a node and its descendants. Identical requests are merged
-  into a single node with a counter.
-- **Automatic correlation**: detects values (JWT tokens, IDs, UUIDs…) returned by a response and then reinjected
+  node" (right click) to isolate a node and its descendants. Identical requests are merged into a single node with a
+  counter.
+- **Automatic correlation**: detects values (JWT tokens, IDs, UUIDs...) returned by a response and then reinjected
   into a later request (header, URL parameter, path segment, body). Hover a link's bubble to see the variables
   flowing through it; links can be edited, created and deleted by hand.
 
   ![Link tooltip](docs/screenshots/link-tooltip.png)
 
-- **Global search** across URLs, request values and response values (FTS5); matching nodes are highlighted, and
-  the "Filter graph" option hides the others.
+- **Global search** across URLs, request values and response values (SQLite FTS5); matching nodes are highlighted,
+  and the "Filter graph" option hides the others.
 
   ![Search](docs/screenshots/search.png)
 
-- **Virtualized request list** (thousands of entries), resizable panel, identical requests stacked with one tab
-  per occurrence, glob display filters (e.g. `/_nuxt/*.js`).
-- **Detail view**: headers, parameters, body, full response, incoming/outgoing data flows, and a ready-to-copy
-  POSIX `curl` command to replay the request.
+- **Virtualized request list** (thousands of entries), resizable panel, identical requests stacked with one tab per
+  occurrence, glob display filters (e.g. `/_nuxt/*.js`).
+- **Detail view**: headers, parameters, body, JSON response tree, incoming/outgoing data flows, and a
+  ready-to-copy POSIX `curl` command to replay the request.
 
   ![Request detail](docs/screenshots/request-detail.png)
   ![Data flows](docs/screenshots/request-flow.png)
 
 - **Choice of browser**: Chrome driven by Playwright, your own Chrome via CDP, a Playwright Firefox, or your own
-  Firefox via WebDriver BiDi (see below).
+  Firefox via WebDriver BiDi.
 
   ![Browser settings](docs/screenshots/browser-settings.png)
 
-> ⚠️ Captures contain sensitive data (cookies, tokens, typed passwords). They are stored only in the
-> application's data folder (`%APPDATA%\dev.webanalyser.app` on Windows) and are never sent anywhere else.
+- **MCP server for AI assistants**: run the app with `--mcp` to serve read-only tools over stdio (see below).
 
-## Download
+> [!WARNING]
+> Captures contain sensitive data (cookies, tokens, typed passwords). They are stored only in the application's data
+> folder (`%APPDATA%\dev.webanalyser.app` on Windows) and are never sent anywhere else.
 
-The GitHub Actions CI ([`build.yml`](.github/workflows/build.yml)) builds installers on every push for
-macOS (`.dmg`, Apple Silicon and Intel), Windows (`-setup.exe` NSIS and `.msi`) and Linux (`.AppImage`, `.deb`,
-`.rpm`), available as workflow artifacts. Pushing a `v*` tag (e.g. `git tag v0.1.0 && git push --tags`)
-creates a draft GitHub release with these files.
+## Install
 
-- **Node.js ≥ 20** and **Google Chrome** must be installed: the capture agent (bundled in the app) runs with the
-  system `node` (can be overridden with the `WEB_ANALYSER_NODE` environment variable).
-- Binaries are not signed: on macOS, right click → Open (or `xattr -cr "/Applications/Web Analyser.app"`);
-  on Windows, SmartScreen → "More info" → "Run anyway".
+Download the installer for your system from the
+[latest release](https://github.com/Hoax017/web-analyser/releases/latest):
 
-## Requirements
+| System | Files |
+| --- | --- |
+| Windows 10 / 11 (x64) | `-setup.exe` (NSIS) or `.msi` |
+| macOS (Apple Silicon and Intel) | `.dmg` |
+| Linux (x86_64) | `.AppImage`, `.deb` or `.rpm` |
 
-- Node.js ≥ 20, stable Rust, Google Chrome installed.
+- **Node.js 20+** and **Google Chrome** (or Firefox) must be installed: the capture agent bundled in the app runs
+  with the system `node` (override it with the `WEB_ANALYSER_NODE` environment variable).
+- Binaries are not signed: on macOS, right click and choose Open (or `xattr -cr "/Applications/Web Analyser.app"`);
+  on Windows, SmartScreen: "More info", then "Run anyway".
+
+The GitHub Actions CI ([`build.yml`](.github/workflows/build.yml)) builds these installers on every push, available as
+workflow artifacts. Pushing a `v*` tag (e.g. `git tag v0.1.0 && git push --tags`) creates a draft GitHub release with
+these files.
+
+## Usage
+
+1. Create a project on the home page and start the capture: the selected browser opens.
+2. Browse the site or app you want to analyse. Requests appear live in the list and in the graph.
+3. Follow the links in the graph, search for a value, open a request to see its detail or copy it as `curl`.
+
+Capture browser ("Browser" button on the home page, or the gear icon in the workspace), a global setting stored in
+SQLite:
+
+- **Driven Chrome**: Playwright launches Chrome with a dedicated profile (default behaviour).
+- **My real Chrome**: CDP connection to your Chrome (`http://127.0.0.1:9222` by default). If nothing is listening,
+  the app can open it itself (`--remote-debugging-port` + persistent profile folder); otherwise launch it manually
+  with the command shown in the settings. Since Chrome 136, debugging is refused on the default "User Data" profile:
+  use a dedicated folder. Stopping the capture does not close this Chrome.
+- **Firefox**: a Playwright Firefox (`npm run firefox:install` then `npm run firefox:server`) or your own Firefox
+  through WebDriver BiDi.
+
+Display filters (funnel icon): per-project glob patterns (e.g. `/_nuxt/*.js`) matched against the path and the URL;
+hidden requests stay in the database and keep feeding the correlation.
+
+### MCP server (Claude Code and other MCP clients)
+
+Running the app executable with `--mcp` starts a headless MCP server (JSON-RPC over stdio) on the app database instead
+of opening the window. It exposes read-only tools: `list_projects`, `list_requests`, `get_request`,
+`list_occurrences`, `get_graph`. Example with Claude Code:
+
+```bash
+claude mcp add web-analyser -- "/path/to/web-analyser" --mcp
+```
+
+The GUI and the MCP server can run at the same time (SQLite WAL mode).
+
+## FAQ
+
+**Is Web Analyser free?**
+Yes. There is no price, no account and no paid tier. The source code is public on GitHub.
+
+**Does my captured traffic leave my computer?**
+No. Captures are stored only in the app's local SQLite database and are never sent anywhere.
+
+**How is it different from Chrome DevTools or an HTTP proxy?**
+DevTools shows requests one by one and forgets them, and a proxy needs a certificate to install. Web Analyser drives
+the browser directly, keeps every request in a searchable database and links requests together: it shows which value
+returned by one call is reused by the next ones.
+
+**Which browsers can it capture?**
+Chrome driven by Playwright, your own Chrome through CDP, a Playwright Firefox, or your own Firefox through WebDriver
+BiDi.
+
+**Can an AI assistant read my captures?**
+Yes, through the read-only MCP server (`--mcp`).
+
+**Which operating systems are supported?**
+Windows, macOS (Apple Silicon and Intel) and Linux.
+
+## Development
+
+### Requirements
+
+- Node.js 20+, stable Rust, Google Chrome installed.
 - `npm install`
 
-## Running
+Stack: Tauri v2 (Rust + SQLite), React + strict TypeScript (no `any`, no `@ts-ignore`), Tailwind / shadcn/ui,
+React Flow, and a Playwright agent driving the browser.
+
+### Running
 
 ```bash
 npm run tauri dev      # builds the capture agent, starts Vite and the Tauri app
@@ -77,22 +172,11 @@ npm run firefox:install # installs the Playwright-compatible Firefox (once)
 npm run firefox:server  # starts Firefox and its WebSocket server for captures
 npm run typecheck      # strict TypeScript (front end + agent)
 npm run lint           # ESLint: `any` and `@ts-ignore` are forbidden
+npm test               # Vitest
 cd src-tauri && cargo test
 ```
 
-Capture browser ("Browser" button on the home page, or the gear icon in the workspace), a global
-setting stored in SQLite:
-
-- **Driven Chrome**: Playwright launches Chrome with a dedicated profile (default behaviour).
-- **My real Chrome**: CDP connection to your Chrome (`http://127.0.0.1:9222` by default). If nothing is listening,
-  the app can open it itself (`--remote-debugging-port` + persistent profile folder); otherwise launch it manually
-  with the command shown in the settings. Since Chrome 136, debugging is refused on the default "User Data"
-  profile: use a dedicated folder. Stopping the capture does not close this Chrome.
-
-Display filters (funnel icon): per-project glob patterns (e.g. `/_nuxt/*.js`) matched against the path and the URL;
-hidden requests stay in the database and keep feeding the correlation.
-
-## Architecture
+### Architecture
 
 ```
 capture-agent/            Node + Playwright agent (child process, NDJSON over stdin/stdout)
@@ -101,8 +185,9 @@ capture-agent/            Node + Playwright agent (child process, NDJSON over st
 src-tauri/src/
   commands/                 Tauri commands (projects, requests, graph, capture)
   db/                       SQLite: migrations, projects, requests (+ FTS5 trigram), links, positions
-  correlation/              Flow detection: value extraction, type inference (JWT, UUID…)
+  correlation/              Flow detection: value extraction, type inference (JWT, UUID...)
   capture/                  Agent lifecycle, live insertion + correlation, events
+  mcp.rs                    Headless read-only MCP server (--mcp)
   error.rs                  AppError serialized as { kind, message } to the front end
 src/
   types/                    Domain model + typed IPC command table
@@ -115,9 +200,10 @@ src/
     request-detail/         Detail view (headers, query, body, response, flows)
     graph/                  React Flow: nodes, links with bubble/tooltip, link editor, dagre
   components/ui/            shadcn/ui-style components
+docs/                     Website (GitHub Pages): https://hoax017.github.io/web-analyser/
 ```
 
-## Roadmap
+### Roadmap
 
 - Bundle Node.js (sidecar) to no longer depend on a system install.
 - Filters (method, status, domain), HAR export.

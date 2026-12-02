@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://hoax017.github.io/web-analyser/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image><image:loc>https://hoax017.github.io/web-analyser/og-image.png</image:loc></image:image>
+    <image:image><image:loc>https://hoax017.github.io/web-analyser/screenshots/workspace.webp</image:loc></image:image>
+    <image:image><image:loc>https://hoax017.github.io/web-analyser/screenshots/link-tooltip.webp</image:loc></image:image>
+    <image:image><image:loc>https://hoax017.github.io/web-analyser/screenshots/search.webp</image:loc></image:image>
+    <image:image><image:loc>https://hoax017.github.io/web-analyser/screenshots/request-detail.webp</image:loc></image:image>
+  </url>
+</urlset>
