@@ -67,6 +67,7 @@
         "operatingSystem": "Windows 10, Windows 11, macOS, Linux",
         "softwareRequirements": "Node.js 20 or later, Google Chrome or Firefox",
         "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
         "image": "https://hoax017.github.io/web-analyser/og-image.png",
         "screenshot": [
           "https://hoax017.github.io/web-analyser/screenshots/workspace.webp",
@@ -93,7 +94,7 @@
         "@type": "FAQPage",
         "@id": "https://hoax017.github.io/web-analyser/#faq",
         "mainEntity": [
-          { "@type": "Question", "name": "Is Web Analyser free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. There is no price, no account and no paid tier. The source code is public on GitHub." } },
+          { "@type": "Question", "name": "Is Web Analyser free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. There is no price, no account and no paid tier. The project is open source under the GPL-3.0 license." } },
           { "@type": "Question", "name": "Does my captured traffic leave my computer?", "acceptedAnswer": { "@type": "Answer", "text": "No. Captures are stored only in the app's local SQLite database (for example %APPDATA%\\dev.webanalyser.app on Windows) and are never sent anywhere. They can contain cookies, tokens and typed passwords, so treat that folder as sensitive." } },
           { "@type": "Question", "name": "How is it different from Chrome DevTools or an HTTP proxy?", "acceptedAnswer": { "@type": "Answer", "text": "DevTools shows requests one by one and forgets them, and a proxy needs a certificate to install. Web Analyser drives the browser directly, keeps every request in a searchable database and links requests together: it shows which value returned by one call is reused by the next ones." } },
           { "@type": "Question", "name": "Which browsers can it capture?", "acceptedAnswer": { "@type": "Answer", "text": "Chrome driven by Playwright with a dedicated profile, your own Chrome through the DevTools protocol (CDP), a Playwright Firefox, or your own Firefox through WebDriver BiDi." } },
@@ -139,6 +140,7 @@
           <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser"><svg><use href="#i-github" /></svg>View on GitHub</a>
         </div>
         <ul class="checks">
+          <li>Open source, GPL-3.0</li>
           <li>No proxy, no certificate</li>
           <li>Your captures never leave your machine</li>
           <li>Built with Tauri and Rust</li>
@@ -254,7 +256,7 @@ npm run app:build      # installers in src-tauri/target/release/bundle</code></p
           <h2>Questions and answers</h2>
         </div>
         <div class="faq">
-          <details><summary>Is Web Analyser free?</summary><p>Yes. There is no price, no account and no paid tier. The source code is public on <a href="https://github.com/Hoax017/web-analyser">GitHub</a>.</p></details>
+          <details><summary>Is Web Analyser free?</summary><p>Yes. There is no price, no account and no paid tier. The project is open source under the <a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0 license</a>.</p></details>
           <details><summary>Does my captured traffic leave my computer?</summary><p>No. Captures are stored only in the app's local SQLite database (for example <code>%APPDATA%\dev.webanalyser.app</code> on Windows) and are never sent anywhere. They can contain cookies, tokens and typed passwords, so treat that folder as sensitive.</p></details>
           <details><summary>How is it different from Chrome DevTools or an HTTP proxy?</summary><p>DevTools shows requests one by one and forgets them, and a proxy needs a certificate to install. Web Analyser drives the browser directly, keeps every request in a searchable database and links requests together: it shows which value returned by one call is reused by the next ones.</p></details>
           <details><summary>Which browsers can it capture?</summary><p>Chrome driven by Playwright with a dedicated profile, your own Chrome through the DevTools protocol (CDP), a Playwright Firefox, or your own Firefox through WebDriver BiDi.</p></details>
@@ -279,7 +281,7 @@ npm run app:build      # installers in src-tauri/target/release/bundle</code></p
 
   <footer>
     <div class="wrap">
-      <span>Web Analyser · free desktop network analyser · <a href="https://github.com/Hoax017/web-analyser">GitHub</a></span>
+      <span>Web Analyser · free and open source (<a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0</a>) · <a href="https://github.com/Hoax017/web-analyser">GitHub</a></span>
       <span>Made by <a href="https://github.com/Hoax017">Hoax017</a></span>
     </div>
   </footer>

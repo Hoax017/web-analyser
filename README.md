@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Capture a real Chrome or Firefox, store every HTTP request locally and see how tokens and IDs flow between API calls.</strong><br />
-  Free desktop app for Windows, macOS and Linux. Built with Tauri, Rust, SQLite and React Flow.
+  Free and open source (GPL-3.0) desktop app for Windows, macOS and Linux. Built with Tauri, Rust, SQLite and React Flow.
 </p>
 
 <p align="center">
@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0b1220" alt="Platforms: Windows, macOS, Linux" />
   <a href="https://github.com/Hoax017/web-analyser/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Hoax017/web-analyser/build.yml?branch=main&label=build" alt="Build status" /></a>
   <a href="https://hoax017.github.io/web-analyser/"><img src="https://img.shields.io/badge/website-hoax017.github.io-60a5fa" alt="Website" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0" /></a>
   <a href="https://github.com/Hoax017/web-analyser/stargazers"><img src="https://img.shields.io/github/stars/Hoax017/web-analyser?style=flat&color=f472b6" alt="GitHub stars" /></a>
 </p>
 
@@ -132,7 +133,7 @@ The GUI and the MCP server can run at the same time (SQLite WAL mode).
 ## FAQ
 
 **Is Web Analyser free?**
-Yes. There is no price, no account and no paid tier. The source code is public on GitHub.
+Yes. There is no price, no account and no paid tier. The project is open source under the GPL-3.0 license.
 
 **Does my captured traffic leave my computer?**
 No. Captures are stored only in the app's local SQLite database and are never sent anywhere.
@@ -208,3 +209,7 @@ docs/                     Website (GitHub Pages): https://hoax017.github.io/web-
 - Bundle Node.js (sidecar) to no longer depend on a system install.
 - Filters (method, status, domain), HAR export.
 - AI-assisted correlation alongside the heuristic engine.
+
+## License
+
+Web Analyser is free software released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only).
