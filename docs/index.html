@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Web Analyser - visual network analyser and API request flow graph</title>
-  <meta name="description" content="Free desktop network analyser for Windows, macOS and Linux. Capture a real Chrome or Firefox, store every HTTP request in SQLite and see how tokens and IDs flow between API calls in an interactive graph." />
+  <title data-i18n="meta.title">Web Analyser - visual network analyser and API request flow graph</title>
+  <meta name="description" data-i18n-content="meta.desc" content="Free desktop network analyser for Windows, macOS and Linux. Capture a real Chrome or Firefox, store every HTTP request in SQLite and see how tokens and IDs flow between API calls in an interactive graph." />
   <meta name="keywords" content="network analyser, HTTP traffic capture, API reverse engineering, request flow graph, Chrome DevTools alternative, HAR, Playwright, Tauri, SQLite, MCP server, Model Context Protocol, Claude Code" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="author" content="Hoax017" />
@@ -24,6 +24,15 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Web Analyser: request list and graph of data flows between HTTP requests" />
   <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="pt_BR" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="hi_IN" />
+  <meta property="og:locale:alternate" content="ar_AR" />
+  <meta property="og:locale:alternate" content="bn_IN" />
+  <meta property="og:locale:alternate" content="ru_RU" />
+  <meta property="og:locale:alternate" content="ur_PK" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -41,7 +50,26 @@
   <link rel="manifest" href="site.webmanifest" />
   <link rel="preload" as="image" href="screenshots/workspace.webp" type="image/webp" fetchpriority="high" />
   <link rel="stylesheet" href="style.css" />
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Apply the saved or browser language before first paint to avoid a flash of English.
+    (function () {
+      var supported = ["en", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "ur"];
+      var pick = null;
+      try { pick = localStorage.getItem("lang"); } catch (e) {}
+      if (supported.indexOf(pick) < 0) {
+        pick = "en";
+        var prefs = navigator.languages || [navigator.language || ""];
+        for (var i = 0; i < prefs.length; i++) {
+          var base = String(prefs[i]).toLowerCase().split("-")[0];
+          if (supported.indexOf(base) >= 0) { pick = base; break; }
+        }
+      }
+      document.documentElement.lang = pick;
+      document.documentElement.dir = pick === "ar" || pick === "ur" ? "rtl" : "ltr";
+      if (pick !== "en") document.documentElement.style.visibility = "hidden";
+    })();
+  </script>
 
   <script type="application/ld+json">
   {
@@ -53,7 +81,7 @@
         "url": "https://hoax017.github.io/web-analyser/",
         "name": "Web Analyser",
         "description": "Visual desktop network analyser that rebuilds the graph of data flows between HTTP requests.",
-        "inLanguage": "en"
+        "inLanguage": ["en", "zh", "hi", "es", "fr", "ar", "bn", "pt", "ru", "ur"]
       },
       {
         "@type": "SoftwareApplication",
@@ -84,7 +112,7 @@
           "Virtualized request list for thousands of requests",
           "Request detail with headers, body, response and a ready-to-copy curl command",
           "Read-only MCP server so Claude and other AI assistants can query captures",
-          "Interface in 10 languages",
+          "Interface and website in 10 languages",
           "All data stays local in SQLite"
         ],
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -113,6 +141,7 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></g></symbol>
       <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.46-1.1-1.460-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
     </defs>
   </svg>
@@ -121,12 +150,27 @@
     <div class="wrap nav">
       <a class="wordmark" href="#top"><img src="logo.svg" alt="" width="30" height="30" />Web <span>Analyser</span></a>
       <nav class="navlinks" aria-label="Main">
-        <a href="#features">Features</a>
+        <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#mcp">MCP</a>
-        <a href="#how">How it works</a>
-        <a href="#install">Install</a>
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#install" data-i18n="nav.install">Install</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/Hoax017/web-analyser" aria-label="Web Analyser on GitHub"><svg width="20" height="20" style="vertical-align:-4px"><use href="#i-github" /></svg></a>
+        <label class="lang">
+          <svg><use href="#i-globe" /></svg>
+          <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+            <option value="hi">हिन्दी</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="ar">العربية</option>
+            <option value="bn">বাংলা</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+            <option value="ur">اردو</option>
+          </select>
+        </label>
       </nav>
     </div>
   </header>
@@ -134,22 +178,22 @@
   <main id="top">
     <section class="hero">
       <div class="wrap">
-        <span class="pill"><b>FREE</b> Windows · macOS · Linux · 100% local</span>
-        <h1>See how data flows<br /><span class="grad">between your HTTP requests.</span></h1>
-        <p class="lede">Web Analyser is a visual desktop <strong>network analyser</strong>. It captures the traffic of a real <strong>Chrome or Firefox</strong>, stores every request in SQLite and rebuilds the <strong>graph of data flows</strong>: the <code>token</code> returned by <code>/login</code> and reused by <code>/me</code>, the cart ID sent to checkout, and so on.</p>
+        <span class="pill"><b data-i18n="hero.badge">FREE</b> <span data-i18n="hero.pill">Windows · macOS · Linux · 100% local</span></span>
+        <h1 data-i18n="hero.title">See how data flows<br /><span class="grad">between your HTTP requests.</span></h1>
+        <p class="lede" data-i18n="hero.lede">Web Analyser is a visual desktop <strong>network analyser</strong>. It captures the traffic of a real <strong>Chrome or Firefox</strong>, stores every request in SQLite and rebuilds the <strong>graph of data flows</strong>: the <code>token</code> returned by <code>/login</code> and reused by <code>/me</code>, the cart ID sent to checkout, and so on.</p>
         <div class="cta-row">
-          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg>Download for free</a>
-          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser"><svg><use href="#i-github" /></svg>View on GitHub</a>
+          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg><span data-i18n="hero.dl">Download for free</span></a>
+          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser"><svg><use href="#i-github" /></svg><span data-i18n="hero.github">View on GitHub</span></a>
         </div>
         <ul class="checks">
-          <li>Open source, GPL-3.0</li>
-          <li>Works with Claude through MCP</li>
-          <li>No proxy, no certificate</li>
-          <li>Your captures never leave your machine</li>
-          <li>Built with Tauri and Rust</li>
+          <li data-i18n="hero.c1">Open source, GPL-3.0</li>
+          <li data-i18n="hero.c2">Works with Claude through MCP</li>
+          <li data-i18n="hero.c3">No proxy, no certificate</li>
+          <li data-i18n="hero.c4">Your captures never leave your machine</li>
+          <li data-i18n="hero.c5">Built with Tauri and Rust</li>
         </ul>
         <figure class="shot-wrap">
-          <img class="shot" src="screenshots/workspace.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="Web Analyser workspace: request list on the left, graph of data flows between API requests on the right" />
+          <img class="shot" src="screenshots/workspace.webp" width="1440" height="900" fetchpriority="high" decoding="async" alt="Web Analyser workspace: request list on the left, graph of data flows between API requests on the right" data-i18n-alt="shot.workspace" />
         </figure>
       </div>
     </section>
@@ -157,20 +201,20 @@
     <section id="features">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Features</p>
-          <h2>Everything DevTools forgets, <span class="grad">kept and linked.</span></h2>
-          <p>Built for developers, QA and security testers who need to understand an API from the outside: reverse engineering, debugging an auth flow, writing integration tests.</p>
+          <p class="eyebrow" data-i18n="feat.eyebrow">Features</p>
+          <h2 data-i18n="feat.title">Everything DevTools forgets, <span class="grad">kept and linked.</span></h2>
+          <p data-i18n="feat.text">Built for developers, QA and security testers who need to understand an API from the outside: reverse engineering, debugging an auth flow, writing integration tests.</p>
         </div>
         <div class="features">
-          <article class="feature reveal"><div class="ico" style="background:var(--blue)">◎</div><h3>Interactive graph</h3><p>Infinite canvas with zoom and pan, layered or circular layout, and "View from this node" to isolate a request and everything that depends on it. Identical requests merge into one node with a counter.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--green)">⇄</div><h3>Automatic correlation</h3><p>Detects values (JWTs, tokens, IDs, UUIDs) returned by a response and reused later in a header, URL parameter, path segment or body. Links can also be edited, created and deleted by hand.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--pink)">⌕</div><h3>Global search</h3><p>Full-text search (SQLite FTS5) across URLs, request values and response values. Matching nodes light up, and "Filter graph" hides the rest.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--amber)">≡</div><h3>Thousands of requests</h3><p>Virtualized request list, identical requests stacked with one tab per occurrence, and glob display filters such as <code>/_nuxt/*.js</code>.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--violet)">{ }</div><h3>Full request detail</h3><p>Headers, parameters, body, JSON response tree, incoming and outgoing data flows, and a ready-to-copy POSIX <code>curl</code> command to replay it.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--blue)">◐</div><h3>Your browser, your choice</h3><p>Chrome driven by Playwright, your own Chrome over CDP, a Playwright Firefox or your own Firefox over WebDriver BiDi.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--green)">⌂</div><h3>Local by design</h3><p>No account, no server, no telemetry. Captures live in a SQLite file in the app's data folder.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--pink)">✦</div><h3>MCP server for AI</h3><p>Run <code>web-analyser --mcp</code> and let Claude Code or any MCP client query your projects, requests and graph, read-only.</p></article>
-          <article class="feature reveal"><div class="ico" style="background:var(--amber)">文</div><h3>10 languages</h3><p>English, 中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Русский, اردو, with right-to-left layout for Arabic and Urdu.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--blue)">◎</div><h3 data-i18n="feat.f1t">Interactive graph</h3><p data-i18n="feat.f1d">Infinite canvas with zoom and pan, layered or circular layout, and "View from this node" to isolate a request and everything that depends on it. Identical requests merge into one node with a counter.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--green)">⇄</div><h3 data-i18n="feat.f2t">Automatic correlation</h3><p data-i18n="feat.f2d">Detects values (JWTs, tokens, IDs, UUIDs) returned by a response and reused later in a header, URL parameter, path segment or body. Links can also be edited, created and deleted by hand.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--pink)">⌕</div><h3 data-i18n="feat.f3t">Global search</h3><p data-i18n="feat.f3d">Full-text search (SQLite FTS5) across URLs, request values and response values. Matching nodes light up, and "Filter graph" hides the rest.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--amber)">≡</div><h3 data-i18n="feat.f4t">Thousands of requests</h3><p data-i18n="feat.f4d">Virtualized request list, identical requests stacked with one tab per occurrence, and glob display filters such as <code>/_nuxt/*.js</code>.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--violet)">{ }</div><h3 data-i18n="feat.f5t">Full request detail</h3><p data-i18n="feat.f5d">Headers, parameters, body, JSON response tree, incoming and outgoing data flows, and a ready-to-copy POSIX <code>curl</code> command to replay it.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--blue)">◐</div><h3 data-i18n="feat.f6t">Your browser, your choice</h3><p data-i18n="feat.f6d">Chrome driven by Playwright, your own Chrome over CDP, a Playwright Firefox or your own Firefox over WebDriver BiDi.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--green)">⌂</div><h3 data-i18n="feat.f7t">Local by design</h3><p data-i18n="feat.f7d">No account, no server, no telemetry. Captures live in a SQLite file in the app's data folder.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--pink)">✦</div><h3 data-i18n="feat.f8t">MCP server for AI</h3><p data-i18n="feat.f8d">Run <code>web-analyser --mcp</code> and let Claude Code or any MCP client query your projects, requests and graph, read-only.</p></article>
+          <article class="feature reveal"><div class="ico" style="background:var(--amber)">文</div><h3 data-i18n="feat.f9t">10 languages</h3><p data-i18n="feat.f9d">English, 中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Русский, اردو, with right-to-left layout for Arabic and Urdu.</p></article>
         </div>
       </div>
     </section>
@@ -178,59 +222,59 @@
     <section class="showcase">
       <div class="wrap showcase-grid reveal">
         <div>
-          <p class="eyebrow">Data flows</p>
-          <h2>Hover a link, <span class="grad">see the variables.</span></h2>
-          <p>Every edge of the graph carries the values that travel from one request to the next. Hover its bubble to see which token, ID or field was reused, and where.</p>
+          <p class="eyebrow" data-i18n="show.e1">Data flows</p>
+          <h2 data-i18n="show.t1">Hover a link, <span class="grad">see the variables.</span></h2>
+          <p data-i18n="show.d1">Every edge of the graph carries the values that travel from one request to the next. Hover its bubble to see which token, ID or field was reused, and where.</p>
         </div>
-        <img class="shot" src="screenshots/link-tooltip.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Tooltip on a graph link listing the variables passed from one request to another" />
+        <img class="shot" src="screenshots/link-tooltip.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Tooltip on a graph link listing the variables passed from one request to another" data-i18n-alt="show.a1" />
       </div>
       <div class="wrap showcase-grid reverse reveal">
         <div>
-          <p class="eyebrow">Search</p>
-          <h2>Find any value, <span class="grad">in any request.</span></h2>
-          <p>Paste an ID or a fragment of a token and instantly see every request that sent or received it, highlighted in the graph.</p>
+          <p class="eyebrow" data-i18n="show.e2">Search</p>
+          <h2 data-i18n="show.t2">Find any value, <span class="grad">in any request.</span></h2>
+          <p data-i18n="show.d2">Paste an ID or a fragment of a token and instantly see every request that sent or received it, highlighted in the graph.</p>
         </div>
-        <img class="shot" src="screenshots/search.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Global search highlighting matching requests in the graph" />
+        <img class="shot" src="screenshots/search.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Global search highlighting matching requests in the graph" data-i18n-alt="show.a2" />
       </div>
       <div class="wrap showcase-grid reveal">
         <div>
-          <p class="eyebrow">Detail</p>
-          <h2>Everything about a request, <span class="grad">plus curl.</span></h2>
-          <p>Headers, query, body and response, the flows coming in and going out, and a <code>curl</code> command ready to paste in a terminal.</p>
+          <p class="eyebrow" data-i18n="show.e3">Detail</p>
+          <h2 data-i18n="show.t3">Everything about a request, <span class="grad">plus curl.</span></h2>
+          <p data-i18n="show.d3">Headers, query, body and response, the flows coming in and going out, and a <code>curl</code> command ready to paste in a terminal.</p>
         </div>
-        <img class="shot" src="screenshots/request-detail.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Request detail view with headers, body, response and curl command" />
+        <img class="shot" src="screenshots/request-detail.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Request detail view with headers, body, response and curl command" data-i18n-alt="show.a3" />
       </div>
-      <p class="wrap note">Screenshots show the French interface.</p>
+      <p class="wrap note" data-i18n="show.note">Screenshots show the French interface.</p>
     </section>
 
     <section id="mcp" class="mcp">
       <div class="wrap mcp-grid">
         <div class="reveal">
-          <p class="eyebrow">MCP server</p>
-          <h2>Ask Claude about <span class="grad">your captured traffic.</span></h2>
-          <p>Web Analyser ships a built-in <strong>Model Context Protocol</strong> server. Plug it into Claude Code, Claude Desktop or any MCP client, and your AI assistant can read your projects, requests and data-flow graph to explain an API, trace where a token comes from or write the integration test for you.</p>
+          <p class="eyebrow" data-i18n="mcp.eyebrow">MCP server</p>
+          <h2 data-i18n="mcp.title">Ask Claude about <span class="grad">your captured traffic.</span></h2>
+          <p data-i18n="mcp.text">Web Analyser ships a built-in <strong>Model Context Protocol</strong> server. Plug it into Claude Code, Claude Desktop or any MCP client, and your AI assistant can read your projects, requests and data-flow graph to explain an API, trace where a token comes from or write the integration test for you.</p>
           <ul class="mcp-points">
-            <li><b>Read-only.</b> The assistant can look, never change or delete a capture.</li>
-            <li><b>Local.</b> JSON-RPC over stdio on the app's own SQLite file: nothing goes through a server.</li>
-            <li><b>Headless.</b> <code>--mcp</code> starts the server without opening the window, and it can run while the app is open.</li>
+            <li data-i18n="mcp.p1"><b>Read-only.</b> The assistant can look, never change or delete a capture.</li>
+            <li data-i18n="mcp.p2"><b>Local.</b> JSON-RPC over stdio on the app's own SQLite file: nothing goes through a server.</li>
+            <li data-i18n="mcp.p3"><b>Headless.</b> <code>--mcp</code> starts the server without opening the window, and it can run while the app is open.</li>
           </ul>
 <pre><code>claude mcp add web-analyser -- "/path/to/web-analyser" --mcp</code></pre>
         </div>
         <div class="mcp-side">
           <div class="chat reveal">
-            <p class="chat-label">Examples of questions</p>
-            <p class="bubble">Which request returns the token used by <code>/api/me</code>?</p>
-            <p class="bubble">Summarise the checkout flow of my "ShopDemo" project, step by step.</p>
-            <p class="bubble">Write a Playwright test that replays this login and cart scenario.</p>
+            <p class="chat-label" data-i18n="mcp.chat">Examples of questions</p>
+            <p class="bubble" data-i18n="mcp.q1">Which request returns the token used by <code>/api/me</code>?</p>
+            <p class="bubble" data-i18n="mcp.q2">Summarise the checkout flow of my "ShopDemo" project, step by step.</p>
+            <p class="bubble" data-i18n="mcp.q3">Write a Playwright test that replays this login and cart scenario.</p>
           </div>
           <table class="tools reveal">
-            <caption>Tools exposed to the assistant</caption>
+            <caption data-i18n="mcp.tools">Tools exposed to the assistant</caption>
             <tbody>
-              <tr><td><code>list_projects</code></td><td>All your Web Analyser projects</td></tr>
-              <tr><td><code>list_requests</code></td><td>Captured requests of a project, newest first, with search</td></tr>
-              <tr><td><code>get_request</code></td><td>Full detail of a request: headers, bodies, timing</td></tr>
-              <tr><td><code>list_occurrences</code></td><td>Other occurrences of the same request</td></tr>
-              <tr><td><code>get_graph</code></td><td>Nodes and links (shared variables) between requests</td></tr>
+              <tr><td><code>list_projects</code></td><td data-i18n="mcp.t1">All your Web Analyser projects</td></tr>
+              <tr><td><code>list_requests</code></td><td data-i18n="mcp.t2">Captured requests of a project, newest first, with search</td></tr>
+              <tr><td><code>get_request</code></td><td data-i18n="mcp.t3">Full detail of a request: headers, bodies, timing</td></tr>
+              <tr><td><code>list_occurrences</code></td><td data-i18n="mcp.t4">Other occurrences of the same request</td></tr>
+              <tr><td><code>get_graph</code></td><td data-i18n="mcp.t5">Nodes and links (shared variables) between requests</td></tr>
             </tbody>
           </table>
         </div>
@@ -240,16 +284,16 @@
     <section id="how">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">How it works</p>
-          <h2>Three steps. <span class="grad">No setup.</span></h2>
+          <p class="eyebrow" data-i18n="how.eyebrow">How it works</p>
+          <h2 data-i18n="how.title">Three steps. <span class="grad">No setup.</span></h2>
         </div>
         <ol class="steps">
-          <li class="step reveal"><h3>Create a project</h3><p>Name it and start a capture in one click. Web Analyser opens the browser you picked.</p></li>
-          <li class="step reveal"><h3>Browse normally</h3><p>Log in, click around, run your scenario. Every request is stored and correlated live.</p></li>
-          <li class="step reveal"><h3>Read the graph</h3><p>Follow the arrows to see which value feeds which call, search, filter and copy requests as <code>curl</code>.</p></li>
+          <li class="step reveal"><h3 data-i18n="how.s1t">Create a project</h3><p data-i18n="how.s1d">Name it and start a capture in one click. Web Analyser opens the browser you picked.</p></li>
+          <li class="step reveal"><h3 data-i18n="how.s2t">Browse normally</h3><p data-i18n="how.s2d">Log in, click around, run your scenario. Every request is stored and correlated live.</p></li>
+          <li class="step reveal"><h3 data-i18n="how.s3t">Read the graph</h3><p data-i18n="how.s3d">Follow the arrows to see which value feeds which call, search, filter and copy requests as <code>curl</code>.</p></li>
         </ol>
-        <figure class="flow reveal" aria-label="Animated example: the token returned by /api/auth/login flows into /api/me and /api/checkout">
-          <svg viewBox="0 0 760 200" width="760" height="200" role="img" aria-hidden="true">
+        <figure class="flow reveal">
+          <svg viewBox="0 0 760 200" width="760" height="200" aria-hidden="true">
             <path id="e1" class="edge" d="M150 100 C 230 100, 250 50, 330 50" />
             <path id="e2" class="edge" d="M150 100 C 230 100, 250 150, 330 150" />
             <path id="e3" class="edge" d="M470 50 C 540 50, 540 100, 610 100" />
@@ -267,7 +311,7 @@
             <text class="tag" x="540" y="62">user_id</text>
             <text class="tag" x="540" y="146">cart_id</text>
           </svg>
-          <figcaption>The <code>token</code> returned by <code>/login</code> is detected in the next calls and drawn as a link.</figcaption>
+          <figcaption data-i18n="how.caption">The <code>token</code> returned by <code>/login</code> is detected in the next calls and drawn as a link.</figcaption>
         </figure>
       </div>
     </section>
@@ -275,34 +319,34 @@
     <section id="install" class="install">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="eyebrow">Install</p>
-          <h2>Download it. <span class="grad">It's free.</span></h2>
-          <p>Installers are built by GitHub Actions and published on the releases page.</p>
+          <p class="eyebrow" data-i18n="inst.eyebrow">Install</p>
+          <h2 data-i18n="inst.title">Download it. <span class="grad">It's free.</span></h2>
+          <p data-i18n="inst.text">Installers are built by GitHub Actions and published on the releases page.</p>
         </div>
         <div class="platforms">
-          <article class="platform reveal"><h3>Windows</h3><p class="sub">Windows 10 and 11, x64</p><p><code>-setup.exe</code> (NSIS) or <code>.msi</code></p></article>
-          <article class="platform reveal"><h3>macOS</h3><p class="sub">Apple Silicon and Intel</p><p><code>.dmg</code></p></article>
-          <article class="platform reveal"><h3>Linux</h3><p class="sub">x86_64</p><p><code>.AppImage</code>, <code>.deb</code> or <code>.rpm</code></p></article>
+          <article class="platform reveal"><h3>Windows</h3><p class="sub" data-i18n="inst.winSub">Windows 10 and 11, x64</p><p data-i18n="inst.winFiles"><code>-setup.exe</code> (NSIS) or <code>.msi</code></p></article>
+          <article class="platform reveal"><h3>macOS</h3><p class="sub" data-i18n="inst.macSub">Apple Silicon and Intel</p><p><code>.dmg</code></p></article>
+          <article class="platform reveal"><h3>Linux</h3><p class="sub">x86_64</p><p data-i18n="inst.linFiles"><code>.AppImage</code>, <code>.deb</code> or <code>.rpm</code></p></article>
         </div>
         <div class="cta-row center">
-          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg>Latest release</a>
-          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser/releases">All versions</a>
+          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg><span data-i18n="inst.latest">Latest release</span></a>
+          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser/releases" data-i18n="inst.all">All versions</a>
         </div>
         <div class="req">
-          <h3>Requirements</h3>
+          <h3 data-i18n="inst.req">Requirements</h3>
           <ul>
-            <li><strong>Node.js 20+</strong> and <strong>Google Chrome</strong> (or Firefox). The bundled capture agent runs with the system <code>node</code>; override it with <code>WEB_ANALYSER_NODE</code>.</li>
-            <li>Unsigned binaries: on macOS right click and choose Open (or <code>xattr -cr "/Applications/Web Analyser.app"</code>), on Windows click "More info" then "Run anyway".</li>
+            <li data-i18n="inst.r1"><strong>Node.js 20+</strong> and <strong>Google Chrome</strong> (or Firefox). The bundled capture agent runs with the system <code>node</code>; override it with <code>WEB_ANALYSER_NODE</code>.</li>
+            <li data-i18n="inst.r2">Unsigned binaries: on macOS right click and choose Open (or <code>xattr -cr "/Applications/Web Analyser.app"</code>), on Windows click "More info" then "Run anyway".</li>
           </ul>
-          <h3>Build from source</h3>
+          <h3 data-i18n="inst.build">Build from source</h3>
 <pre><code>git clone https://github.com/Hoax017/web-analyser.git
 cd web-analyser
 npm install
 npm run tauri dev      # capture agent + Vite + Tauri app
 npm run app:build      # installers in src-tauri/target/release/bundle</code></pre>
-          <h3>Use it from an AI assistant (MCP)</h3>
+          <h3 data-i18n="inst.ai">Use it from an AI assistant (MCP)</h3>
 <pre><code>claude mcp add web-analyser -- "/path/to/web-analyser" --mcp</code></pre>
-          <p class="sub">See the <a href="#mcp">MCP section</a>. Read-only tools: <code>list_projects</code>, <code>list_requests</code>, <code>get_request</code>, <code>list_occurrences</code>, <code>get_graph</code>.</p>
+          <p class="sub" data-i18n="inst.aiNote">See the <a href="#mcp">MCP section</a>. Read-only tools: <code>list_projects</code>, <code>list_requests</code>, <code>get_request</code>, <code>list_occurrences</code>, <code>get_graph</code>.</p>
         </div>
       </div>
     </section>
@@ -311,27 +355,27 @@ npm run app:build      # installers in src-tauri/target/release/bundle</code></p
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow">FAQ</p>
-          <h2>Questions and answers</h2>
+          <h2 data-i18n="faq.title">Questions and answers</h2>
         </div>
         <div class="faq">
-          <details class="reveal"><summary>Is Web Analyser free?</summary><p>Yes. There is no price, no account and no paid tier. The project is open source under the <a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0 license</a>.</p></details>
-          <details class="reveal"><summary>Does my captured traffic leave my computer?</summary><p>No. Captures are stored only in the app's local SQLite database (for example <code>%APPDATA%\dev.webanalyser.app</code> on Windows) and are never sent anywhere. They can contain cookies, tokens and typed passwords, so treat that folder as sensitive.</p></details>
-          <details class="reveal"><summary>How is it different from Chrome DevTools or an HTTP proxy?</summary><p>DevTools shows requests one by one and forgets them, and a proxy needs a certificate to install. Web Analyser drives the browser directly, keeps every request in a searchable database and links requests together: it shows which value returned by one call is reused by the next ones.</p></details>
-          <details class="reveal"><summary>Which browsers can it capture?</summary><p>Chrome driven by Playwright with a dedicated profile, your own Chrome through the DevTools protocol (CDP), a Playwright Firefox, or your own Firefox through WebDriver BiDi.</p></details>
-          <details class="reveal"><summary>What do I need to install?</summary><p>Node.js 20 or later and Google Chrome (or Firefox). The capture agent bundled in the app runs with the system <code>node</code>; set the <code>WEB_ANALYSER_NODE</code> environment variable to use another one.</p></details>
-          <details class="reveal"><summary>Can an AI assistant read my captures?</summary><p>Yes. Run the app with <code>--mcp</code> to start a headless, read-only MCP server over stdio. MCP clients such as Claude Code can then list projects, requests, occurrences and the request graph.</p></details>
-          <details class="reveal"><summary>Windows or macOS blocks the app. What do I do?</summary><p>The binaries are not signed yet. On Windows, click More info then Run anyway in SmartScreen. On macOS, right click the app and choose Open, or run <code>xattr -cr "/Applications/Web Analyser.app"</code> in Terminal.</p></details>
-          <details class="reveal"><summary>Which operating systems are supported?</summary><p>Windows (setup <code>.exe</code> and <code>.msi</code>), macOS on Apple Silicon and Intel (<code>.dmg</code>) and Linux (<code>.AppImage</code>, <code>.deb</code> and <code>.rpm</code>).</p></details>
+          <details class="reveal"><summary data-i18n="faq.q1">Is Web Analyser free?</summary><p data-i18n="faq.a1">Yes. There is no price, no account and no paid tier. The project is open source under the <a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0 license</a>.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q2">Does my captured traffic leave my computer?</summary><p data-i18n="faq.a2">No. Captures are stored only in the app's local SQLite database (for example <code>%APPDATA%\dev.webanalyser.app</code> on Windows) and are never sent anywhere. They can contain cookies, tokens and typed passwords, so treat that folder as sensitive.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q3">How is it different from Chrome DevTools or an HTTP proxy?</summary><p data-i18n="faq.a3">DevTools shows requests one by one and forgets them, and a proxy needs a certificate to install. Web Analyser drives the browser directly, keeps every request in a searchable database and links requests together: it shows which value returned by one call is reused by the next ones.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q4">Which browsers can it capture?</summary><p data-i18n="faq.a4">Chrome driven by Playwright with a dedicated profile, your own Chrome through the DevTools protocol (CDP), a Playwright Firefox, or your own Firefox through WebDriver BiDi.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q5">What do I need to install?</summary><p data-i18n="faq.a5">Node.js 20 or later and Google Chrome (or Firefox). The capture agent bundled in the app runs with the system <code>node</code>; set the <code>WEB_ANALYSER_NODE</code> environment variable to use another one.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q6">Can an AI assistant read my captures?</summary><p data-i18n="faq.a6">Yes. Run the app with <code>--mcp</code> to start a headless, read-only MCP server over stdio. MCP clients such as Claude Code can then list projects, requests, occurrences and the request graph.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q7">Windows or macOS blocks the app. What do I do?</summary><p data-i18n="faq.a7">The binaries are not signed yet. On Windows, click More info then Run anyway in SmartScreen. On macOS, right click the app and choose Open, or run <code>xattr -cr "/Applications/Web Analyser.app"</code> in Terminal.</p></details>
+          <details class="reveal"><summary data-i18n="faq.q8">Which operating systems are supported?</summary><p data-i18n="faq.a8">Windows (setup <code>.exe</code> and <code>.msi</code>), macOS on Apple Silicon and Intel (<code>.dmg</code>) and Linux (<code>.AppImage</code>, <code>.deb</code> and <code>.rpm</code>).</p></details>
         </div>
       </div>
     </section>
 
     <section class="final">
       <div class="wrap">
-        <h2>Stop guessing where that token comes from.<br /><span class="grad">Follow the graph.</span></h2>
+        <h2 data-i18n="final.title">Stop guessing where that token comes from.<br /><span class="grad">Follow the graph.</span></h2>
         <div class="cta-row center">
-          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg>Download for free</a>
-          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser"><svg><use href="#i-github" /></svg>Source code</a>
+          <a class="btn btn-primary btn-lg" href="https://github.com/Hoax017/web-analyser/releases/latest"><svg><use href="#i-download" /></svg><span data-i18n="hero.dl">Download for free</span></a>
+          <a class="btn btn-lg" href="https://github.com/Hoax017/web-analyser"><svg><use href="#i-github" /></svg><span data-i18n="final.source">Source code</span></a>
         </div>
       </div>
     </section>
@@ -339,10 +383,20 @@ npm run app:build      # installers in src-tauri/target/release/bundle</code></p
 
   <footer>
     <div class="wrap">
-      <span>Web Analyser · free and open source (<a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0</a>) · <a href="https://github.com/Hoax017/web-analyser">GitHub</a></span>
-      <span>Made by <a href="https://github.com/Hoax017">Hoax017</a></span>
+      <span>Web Analyser · <span data-i18n="footer.tag">free and open source</span> (<a href="https://github.com/Hoax017/web-analyser/blob/main/LICENSE">GPL-3.0</a>) · <a href="https://github.com/Hoax017/web-analyser">GitHub</a></span>
+      <span><span data-i18n="footer.by">Made by</span> <a href="https://github.com/Hoax017">Hoax017</a></span>
     </div>
   </footer>
-  <script src="app.js" defer></script>
+
+  <script src="i18n/zh.js"></script>
+  <script src="i18n/hi.js"></script>
+  <script src="i18n/es.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/ar.js"></script>
+  <script src="i18n/bn.js"></script>
+  <script src="i18n/pt.js"></script>
+  <script src="i18n/ru.js"></script>
+  <script src="i18n/ur.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
