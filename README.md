@@ -23,6 +23,7 @@
   <a href="https://hoax017.github.io/web-analyser/"><strong>Website</strong></a> ·
   <a href="https://github.com/Hoax017/web-analyser/releases/latest"><strong>Download</strong></a> ·
   <a href="#features">Features</a> ·
+  <a href="#mcp-server-connect-web-analyser-to-claude">MCP</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="README.fr.md">Français</a>
 </p>
@@ -72,7 +73,8 @@ so on. Useful for API reverse engineering, debugging authentication flows and wr
 
   ![Browser settings](docs/screenshots/browser-settings.png)
 
-- **MCP server for AI assistants**: run the app with `--mcp` to serve read-only tools over stdio (see below).
+- **MCP server for Claude and other AI assistants**: run the app with `--mcp` and let the assistant query your
+  captures and graph, read-only ([details](#mcp-server-connect-web-analyser-to-claude)).
 
 > [!WARNING]
 > Captures contain sensitive data (cookies, tokens, typed passwords). They are stored only in the application's data
@@ -118,17 +120,30 @@ SQLite:
 Display filters (funnel icon): per-project glob patterns (e.g. `/_nuxt/*.js`) matched against the path and the URL;
 hidden requests stay in the database and keep feeding the correlation.
 
-### MCP server (Claude Code and other MCP clients)
+### MCP server: connect Web Analyser to Claude
 
-Running the app executable with `--mcp` starts a headless MCP server (JSON-RPC over stdio) on the app database instead
-of opening the window. It exposes read-only tools: `list_projects`, `list_requests`, `get_request`,
-`list_occurrences`, `get_graph`. Example with Claude Code:
+Web Analyser ships a built-in **Model Context Protocol (MCP)** server. Connect it to Claude Code, Claude Desktop or any
+MCP client, and the assistant can read your projects, requests and data-flow graph: explain an API, trace where a
+token comes from, summarise a user flow or write the integration test for it.
+
+Running the app executable with `--mcp` starts the server headless (JSON-RPC 2.0 over stdio) on the app database
+instead of opening the window. It is **read-only** and **local**, and it can run while the GUI is open (SQLite WAL
+mode). With Claude Code:
 
 ```bash
 claude mcp add web-analyser -- "/path/to/web-analyser" --mcp
 ```
 
-The GUI and the MCP server can run at the same time (SQLite WAL mode).
+| Tool | What it returns |
+| --- | --- |
+| `list_projects` | All Web Analyser projects |
+| `list_requests` | Captured requests of a project, newest first, with optional search |
+| `get_request` | Full detail of one request: headers, bodies, timing |
+| `list_occurrences` | Other occurrences of the same request (same method and URL pattern) |
+| `get_graph` | Nodes and links (shared variables) between the requests of a project |
+
+Examples of questions: "Which request returns the token used by `/api/me`?", "Summarise the checkout flow of my
+ShopDemo project", "Write a Playwright test that replays this login and cart scenario".
 
 ## FAQ
 
@@ -148,7 +163,8 @@ Chrome driven by Playwright, your own Chrome through CDP, a Playwright Firefox, 
 BiDi.
 
 **Can an AI assistant read my captures?**
-Yes, through the read-only MCP server (`--mcp`).
+Yes. Web Analyser has a built-in, read-only MCP server (`--mcp`): Claude Code, Claude Desktop or any MCP client can
+list your projects and requests and read the request graph.
 
 **Which operating systems are supported?**
 Windows, macOS (Apple Silicon and Intel) and Linux.
